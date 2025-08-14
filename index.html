@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Państwa–Miasta</title>
+
+  <!-- iOS installability -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Państwa–Miasta" />
+  <link rel="apple-touch-icon" href="icons/icon-180.png" />
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#101426" />
+
+  <style>
+    :root{
+      --bg:#0f1220;
+      --card:#171a2c;
+      --muted:#9aa3b2;
+      --text:#eef1f7;
+      --accent:#8ddcff;
+      --ok:#22c55e;
+      --danger:#ef4444;
+      --border:#28314b;
+      --radius:14px;
+      --shadow: 0 8px 26px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    html, body { height: 100%; }
+    body{
+      margin:0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, Roboto, Segoe UI, Arial, sans-serif;
+      color:var(--text);
+      background: radial-gradient(1200px 500px at 10% -10%, #1b1f38, transparent),
+                  radial-gradient(900px 500px at 100% 0%, #1a2339, transparent),
+                  var(--bg);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    header{
+      position: sticky; top: 0; z-index: 5;
+      display:flex; gap:12px; align-items:center; justify-content:space-between;
+      padding: 14px clamp(12px, 3vw, 24px);
+      background: color-mix(in srgb, #0f1220 85%, transparent);
+      backdrop-filter: blur(8px);
+      border-bottom:1px solid var(--border);
+    }
+    .title{ display:flex; gap:12px; align-items:center; }
+    .logo{ width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,#8ddcff,#b9a3ff); box-shadow:0 10px 24px rgba(141,220,255,.3), inset 0 0 20px rgba(255,255,255,.2); }
+    h1{ margin:0; font-size:18px; letter-spacing:.3px }
+    .sub{ font-size:12px; color:var(--muted) }
+    .controls{ display:flex; gap:8px; align-items:center; flex-wrap:wrap }
+    button, select, input[type="number"]{
+      background:var(--card); color:var(--text);
+      border:1px solid var(--border); border-radius:10px;
+      padding:10px 12px; font-size:14px;
+      box-shadow: var(--shadow);
+    }
+    button{ cursor:pointer; transition:.15s transform ease, .15s opacity ease }
+    button:active{ transform:translateY(1px) }
+    .primary{ background: linear-gradient(135deg,#4cc9ff,#6feecc); color:#0b1220; border:0 }
+    .danger{ background: #2a1a1a; color:#ffbdbd; border-color:#5a2c2c }
+    .pill{ padding:6px 10px; border-radius:999px; font-size:12px; color:var(--muted); background:#0f1530; border:1px solid var(--border) }
+    .letter{ font-weight:800; font-size:26px; padding:6px 12px; border-radius:12px; background:linear-gradient(135deg,#b9a3ff,#8ddcff); color:#0b1220 }
+    .timer{ font-variant-numeric: tabular-nums; font-weight:700; font-size:22px; padding:6px 10px; border:1px solid var(--border); border-radius:12px; background:#0e1426 }
+    main{ padding: 16px clamp(12px, 3vw, 24px); display:grid; gap:16px; grid-template-columns: 1.1fr .9fr }
+    @media (max-width: 980px){ main{ grid-template-columns: 1fr; } }
+    .card{ background: linear-gradient(180deg, rgba(255,255,255,.02), transparent 40%), var(--card);
+           border:1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding:12px; }
+    .row{ display:flex; gap:10px; align-items:center; flex-wrap:wrap }
+    .stack{ display:flex; flex-direction:column; gap:10px }
+    .list{ display:flex; gap:8px; flex-wrap:wrap }
+    .chip{ display:inline-flex; gap:8px; align-items:center; padding:8px 10px; border-radius:10px; background:#0e1426; border:1px solid var(--border) }
+    .chip input{ width:140px; border:0; outline:0; color:var(--text); background:transparent }
+    .grid{ display:grid; gap:8px; align-items:stretch; }
+    .grid .head{ font-weight:700; background:#101426; padding:10px; border-radius:10px; border:1px solid var(--border) }
+    .grid .cell{ background:#0e1322; border:1px solid var(--border); border-radius:10px; padding:0; }
+    .grid .cell input{ width:100%; height:100%; background:transparent; border:0; outline:0; color:var(--text); padding:12px; font-size:14px }
+    .foot{ display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; margin-top:6px }
+    .scoreboard table{ width:100%; border-collapse: collapse }
+    .scoreboard th, .scoreboard td{ padding:10px; border-bottom:1px solid var(--border) }
+    .scoreboard th{ color:var(--muted); text-align:left }
+    .right{ text-align:right }
+    .note{ color:var(--muted); font-size:12px }
+    .toggle{ display:inline-flex; align-items:center; gap:8px; }
+    .toggle input{ width:42px; height:24px; appearance:none; background:#18223a; border-radius:999px; position:relative; outline:none; cursor:pointer; transition:.2s }
+    .toggle input::after{ content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; background:#fff; border-radius:50%; transition:.2s }
+    .toggle input:checked{ background:#c1ffb9 }
+    .toggle input:checked::after{ transform: translateX(18px) }
+    .kbd{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; padding:.08em .4em; background:#101426; border:1px solid var(--border); border-radius:6px; }
+    .small{ font-size:12px }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title">
+      <div class="logo" aria-hidden="true"></div>
+      <div>
+        <h1>Państwa–Miasta</h1>
+        <div class="sub small">Tryb offline + instalacja na iOS (Dodaj do ekranu domowego)</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <span class="letter" id="letter">A</span>
+      <button class="primary" id="randomLetter">Losuj</button>
+      <label class="toggle"><input type="checkbox" id="plLetters" checked /><span class="small">Polskie litery</span></label>
+      <span class="pill">Runda: <b id="roundNo">1</b></span>
+      <span class="timer" id="timer">01:00</span>
+      <input type="number" id="seconds" min="15" max="600" step="5" value="60" title="Czas rundy (sekundy)" />
+      <button id="start">Start</button>
+      <button id="stop">Stop</button>
+      <button class="danger" id="stopTheBus">STOP!</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card stack">
+      <div class="row">
+        <div>
+          <div class="small" style="color:var(--muted); margin-bottom:6px">Zawodnicy</div>
+          <div class="list" id="players"></div>
+          <div class="foot"><button id="addPlayer">+ Dodaj gracza</button></div>
+        </div>
+        <div>
+          <div class="small" style="color:var(--muted); margin-bottom:6px">Kategorie</div>
+          <div class="list" id="categories"></div>
+          <div class="foot">
+            <button id="addCategory">+ Dodaj kategorię</button>
+            <button id="resetCategories">Przywróć domyślne</button>
+          </div>
+        </div>
+        <div class="note">Skróty: <span class="kbd">Tab</span> kolejna kratka, <span class="kbd">Enter</span> licz punkty (ostatnia kratka).</div>
+      </div>
+
+      <div class="stack">
+        <div class="small" style="color:var(--muted)">Odpowiedzi &nbsp;—&nbsp; Runda <span id="roundInGrid">1</span></div>
+        <div class="grid" id="grid"></div>
+        <div class="foot">
+          <button id="clearAnswers">Wyczyść</button>
+          <div style="flex:1"></div>
+          <button id="scoreRound" class="primary">Policz punkty</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="card stack">
+      <div class="stack scoreboard">
+        <div class="row" style="justify-content:space-between; align-items:center">
+          <div class="small" style="color:var(--muted)">Tabela wyników</div>
+          <div class="row">
+            <button id="exportCSV">Eksport CSV</button>
+            <button id="newRound">Nowa runda</button>
+            <button id="resetGame" class="danger">Reset gry</button>
+          </div>
+        </div>
+        <div id="scores"></div>
+      </div>
+      <div class="card" style="background:#101426">
+        <div class="small" style="color:var(--muted)">Zasady punktacji</div>
+        <ul class="small">
+          <li>0 pkt — puste lub zła litera</li>
+          <li>10 pkt — odpowiedź poprawna, ale powtórzona u kogoś</li>
+          <li>15 pkt — odpowiedź unikalna</li>
+        </ul>
+        <div class="small" style="color:var(--muted)">Działa offline (PWA). Aby zainstalować na iOS: udostępnij → „Dodaj do ekranu początkowego”.</div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    // ---- PWA install & SW ----
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('service-worker.js'));
+    }
+
+    // ---- Game state ----
+    const state = {
+      players: ['Gracz 1','Gracz 2'],
+      categories: ['Państwo','Miasto','Roślina','Kolor','Marka','Część ciała','Imię','Zwierzę'],
+      rounds: [],
+      currentLetter: 'A',
+      round: 1,
+      timer: null,
+      timeLeft: 60,
+      allowPolish: true,
+    };
+
+    // Letters
+    const LATIN = [...'AĄBCĆDEĘFGHIJKLŁMNŃOÓPRSŚTUWYZŹŻ']; // without Q, V, X by default, but leave here? We'll include them for flexibility.
+    const BASIC = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+
+    function $(id){ return document.getElementById(id); }
+
+    function renderPlayers(){
+      const wrap = $('players');
+      wrap.innerHTML = '';
+      state.players.forEach((name,i)=>{
+        const chip = document.createElement('div');
+        chip.className = 'chip';
+        const inp = document.createElement('input');
+        inp.value = name;
+        inp.placeholder = 'Nazwa gracza';
+        inp.addEventListener('input', e => { state.players[i] = e.target.value || ('Gracz '+(i+1)); renderScores(); renderGrid(); });
+        const del = document.createElement('button');
+        del.textContent = '✕';
+        del.onclick = () => { state.players.splice(i,1); renderPlayers(); renderGrid(); renderScores(); };
+        chip.append(inp, del);
+        wrap.append(chip);
+      });
+    }
+
+    function renderCategories(){
+      const wrap = $('categories');
+      wrap.innerHTML = '';
+      state.categories.forEach((cat,i)=>{
+        const chip = document.createElement('div');
+        chip.className = 'chip';
+        const inp = document.createElement('input');
+        inp.value = cat;
+        inp.placeholder = 'Kategoria';
+        inp.addEventListener('input', e => { state.categories[i] = e.target.value || 'Kategoria'; renderGrid(); });
+        const del = document.createElement('button');
+        del.textContent = '✕';
+        del.onclick = () => { state.categories.splice(i,1); renderCategories(); renderGrid(); };
+        chip.append(inp, del);
+        wrap.append(chip);
+      });
+    }
+
+    function renderGrid(){
+      const grid = $('grid');
+      grid.style.setProperty('--players', state.players.length);
+      grid.innerHTML = '';
+
+      // Header row
+      const hdrCat = document.createElement('div');
+      hdrCat.className = 'head';
+      hdrCat.textContent = 'Kategoria';
+      grid.append(hdrCat);
+
+      state.players.forEach(p=>{
+        const h = document.createElement('div');
+        h.className = 'head';
+        h.textContent = p || 'Gracz';
+        grid.append(h);
+      });
+
+      // Input rows
+      state.categories.forEach((cat,rowIdx)=>{
+        const h = document.createElement('div');
+        h.className = 'head';
+        h.textContent = cat;
+        grid.append(h);
+
+        state.players.forEach((p, colIdx)=>{
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          const inp = document.createElement('input');
+          inp.setAttribute('data-row', rowIdx);
+          inp.setAttribute('data-col', colIdx);
+          inp.placeholder = `na '${state.currentLetter}'...`;
+          inp.addEventListener('keydown', (e)=>{
+            if (e.key === 'Enter') { scoreRound(); e.preventDefault(); }
+          });
+          cell.append(inp);
+          grid.append(cell);
+        });
+      });
+    }
+
+    function renderScores(){
+      const el = $('scores');
+      const totals = new Array(state.players.length).fill(0);
+      let html = '<table><thead><tr><th>Runda</th>';
+      state.players.forEach(p=> html += `<th>${p}</th>`);
+      html += '</tr></thead><tbody>';
+
+      state.rounds.forEach((r,i)=>{
+        html += `<tr><td>${i+1}</td>`;
+        r.scores.forEach((s,idx)=>{
+          totals[idx]+=s;
+          html += `<td>${s}</td>`;
+        });
+        html += `</tr>`;
+      });
+
+      html += `<tr><th>Suma</th>`;
+      totals.forEach(t=> html += `<th>${t}</th>`);
+      html += '</tr></tbody></table>';
+      el.innerHTML = html;
+    }
+
+    function getAnswers(){
+      const data = state.categories.map(()=> new Array(state.players.length).fill(''));
+      const inputs = $('grid').querySelectorAll('input');
+      inputs.forEach(inp=>{
+        const r = parseInt(inp.getAttribute('data-row'),10);
+        const c = parseInt(inp.getAttribute('data-col'),10);
+        data[r][c] = (inp.value || '').trim();
+      });
+      return data;
+    }
+
+    function sameStartingLetter(word){
+      if (!word) return false;
+      const first = word[0].toUpperCase();
+      return first === state.currentLetter.toUpperCase();
+    }
+
+    function normalize(s){ return (s||'').trim().toLowerCase(); }
+
+    function scoreRound(){
+      const answers = getAnswers();
+      const playerScores = new Array(state.players.length).fill(0);
+
+      // For each category, evaluate answers across players
+      answers.forEach((row, catIdx)=>{
+        // Check valid (starts with correct letter) and non-empty
+        const valid = row.map(ans => sameStartingLetter(ans) ? normalize(ans) : '');
+
+        // Count occurrences of each normalized answer
+        const counts = {};
+        valid.forEach(v => { if(v){ counts[v] = (counts[v]||0)+1; } });
+
+        // Assign points
+        row.forEach((ans, playerIdx)=>{
+          const v = valid[playerIdx];
+          let pts = 0;
+          if (v){
+            pts = (counts[v] > 1) ? 10 : 15;
+          }
+          playerScores[playerIdx]+=pts;
+        });
+      });
+
+      state.rounds.push({ letter: state.currentLetter, scores: playerScores, answers: answers, categories: [...state.categories] });
+      $('roundNo').textContent = ++state.round;
+      $('roundInGrid').textContent = state.round;
+      renderScores();
+      clearAnswers();
+      stopTimer();
+    }
+
+    function clearAnswers(){
+      $('grid').querySelectorAll('input').forEach(i=> i.value='');
+    }
+
+    function resetGame(){
+      state.rounds = [];
+      state.round = 1;
+      $('roundNo').textContent = 1;
+      $('roundInGrid').textContent = 1;
+      renderScores();
+      clearAnswers();
+      stopTimer();
+    }
+
+    function newRound(){
+      state.rounds.push({ letter: state.currentLetter, scores: new Array(state.players.length).fill(0), answers: getAnswers(), categories: [...state.categories], skipped:true });
+      $('roundNo').textContent = ++state.round;
+      $('roundInGrid').textContent = state.round;
+      renderScores();
+      clearAnswers();
+      stopTimer();
+    }
+
+    function exportCSV(){
+      let csv = [];
+      csv.push(['Runda','Litera',...state.players].join(','));
+      state.rounds.forEach((r,i)=>{
+        csv.push([i+1, r.letter, ...r.scores].join(','));
+      });
+      const blob = new Blob([csv.join('\n')], {type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'panstwa-miasta-wyniki.csv';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Letters logic
+    function randomLetter(){
+      const arr = $('plLetters').checked ? LATIN : BASIC;
+      state.allowPolish = $('plLetters').checked;
+      const idx = Math.floor(Math.random()*arr.length);
+      state.currentLetter = arr[idx];
+      $('letter').textContent = state.currentLetter;
+      // Update placeholders
+      document.querySelectorAll('#grid input').forEach(i=> i.placeholder = `na '${state.currentLetter}'...`);
+    }
+
+    // Timer
+    function startTimer(){
+      stopTimer();
+      state.timeLeft = Math.max(5, parseInt($('seconds').value,10)||60);
+      updateTimer();
+      state.timer = setInterval(()=>{
+        state.timeLeft -= 1;
+        updateTimer();
+        if (state.timeLeft <= 0){
+          scoreRound();
+        }
+      }, 1000);
+    }
+    function stopTimer(){
+      if (state.timer){ clearInterval(state.timer); state.timer = null; }
+    }
+    function updateTimer(){
+      const m = String(Math.floor(state.timeLeft/60)).padStart(2,'0');
+      const s = String(state.timeLeft%60).padStart(2,'0');
+      $('timer').textContent = `${m}:${s}`;
+    }
+
+    // Build initial UI
+    function init(){
+      renderPlayers();
+      renderCategories();
+      renderGrid();
+      renderScores();
+    }
+
+    // Events
+    $('addPlayer').onclick = () => { state.players.push('Gracz '+(state.players.length+1)); renderPlayers(); renderGrid(); renderScores(); };
+    $('addCategory').onclick = () => { state.categories.push('Kategoria'); renderCategories(); renderGrid(); };
+    $('resetCategories').onclick = () => {
+      state.categories = ['Państwo','Miasto','Roślina','Kolor','Marka','Część ciała','Imię','Zwierzę'];
+      renderCategories(); renderGrid();
+    };
+    $('randomLetter').onclick = randomLetter;
+    $('start').onclick = startTimer;
+    $('stop').onclick = stopTimer;
+    $('stopTheBus').onclick = scoreRound;
+    $('scoreRound').onclick = scoreRound;
+    $('clearAnswers').onclick = clearAnswers;
+    $('newRound').onclick = newRound;
+    $('resetGame').onclick = resetGame;
+    $('exportCSV').onclick = exportCSV;
+    $('plLetters').onchange = () => { state.allowPolish = $('plLetters').checked; };
+
+    window.addEventListener('load', init);
+  </script>
+</body>
+</html>
